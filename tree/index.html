@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="The Gillespie family tree, Christmas 2026.">
+<meta name="description" content="The Gillespie family tree.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Gillespie Family">
-<meta property="og:description" content="Four generations, thirteen family names, and one tree that holds them all. Christmas 2026.">
+<meta property="og:description" content="Four generations, thirteen family names, and one tree that holds them all.">
 <meta property="og:url" content="https://nealgill.com/tree">
 <meta property="og:image" content="https://nealgill.com/tree/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -586,7 +586,7 @@ section.timeline[hidden]{display:none}
   </button>
   <div class="card-in">
     <svg class="sprig" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3.5l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="var(--brass)"/><path d="M32 15L23 26h5l-10 12h6L12 52h40L40 38h6L36 26h5z" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><path d="M28 52v6h8v-6" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="31" r="2.2" fill="#c0302a"/><circle cx="37" cy="42" r="2.2" fill="#c0302a"/><circle cx="24" cy="46" r="2" fill="var(--brass)"/><circle cx="34" cy="24" r="1.7" fill="var(--brass)"/></svg>
-    <p style="letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--brass);font-weight:600">Christmas 2026</p>
+    <p class="season-eyebrow" style="letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--brass);font-weight:600">Christmas 2026</p>
     <h2 id="introTitle">The Gillespie <em>Family</em></h2>
     <p>Four generations, thirteen family names, and one tree that holds them all.</p>
     <p class="dedication">Made with love for the whole family.<br>— Neal</p>
@@ -596,7 +596,7 @@ section.timeline[hidden]{display:none}
 
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow">Christmas 2026</div>
+    <div class="eyebrow season-eyebrow">Christmas 2026</div>
     <h1>The Gillespie <em>Family</em></h1>
     <div class="surnames"><span>Gillespie</span><span>Guida</span><span>Walke</span><span>Henry</span><span>Snouffer</span><span>Boyd</span><span>Dawson</span><span>Redder</span><span>Siskind</span><span>Moses</span><span>Shoemaker</span><span>Valdez</span><span>Salas</span></div>
     <p class="hint">The oldest generation sits on the low limbs, and each family grows upward to the youngest in the crown. Tap anyone to read their story.</p>
@@ -671,10 +671,10 @@ section.timeline[hidden]{display:none}
 
   <section class="closing" aria-label="Closing">
     <svg class="sprig" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3.5l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="var(--brass)"/><path d="M32 15L23 26h5l-10 12h6L12 52h40L40 38h6L36 26h5z" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><path d="M28 52v6h8v-6" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/></svg>
-    <h2>Merry Christmas</h2>
+    <h2 id="closingTitle">Merry Christmas</h2>
     <p>from the Gillespie family, and every family that grew into it.</p>
   </section>
-  <footer>Made for the family, Christmas 2026. More branches to come as we find them.</footer>
+  <footer>Made for the family at Christmas 2026. More branches to come as we find them.</footer>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -755,6 +755,15 @@ const SEASON = (() => {
   const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
 })();
 const LOOKS = ["night", "day", "heirloom", "spring", "summer"];
+// the Christmas wording shows from December 1 through January 6; the rest of the year the page reads year-round.
+// ?holiday=1 or ?holiday=0 previews either.
+const HOLIDAY = (() => {
+  const q = location.search.match(/[?&]holiday=([01])\b/); if (q) return q[1] === "1";
+  const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+})();
+const EYEBROW = HOLIDAY ? "Christmas 2026" : "Est. Christmas 2026";
+document.querySelectorAll(".season-eyebrow").forEach(e => { e.textContent = EYEBROW; });
+if (!HOLIDAY) document.getElementById("closingTitle").textContent = "With love";
 let SCENE = { winter:"night", spring:"spring", summer:"summer", autumn:"day" }[SEASON];
 try { const v = JSON.parse(localStorage.getItem("ft-look") || "null"); if (v && v.season === SEASON && LOOKS.includes(v.scene)) SCENE = v.scene; } catch (e) {}
 const BRIGHT = () => SCENE === "spring" || SCENE === "summer";
@@ -2728,7 +2737,7 @@ async function makeCard(){
   c.textAlign = "center"; c.textBaseline = "alphabetic";
   c.fillStyle = getComputedStyle(document.querySelector(".eyebrow")).color;
   c.font = `600 26px ${getComputedStyle(document.body).fontFamily}`;
-  c.fillText("C H R I S T M A S   2 0 2 6", W / 2, 90);
+  c.fillText(EYEBROW.toUpperCase().split("").join(" "), W / 2, 90);      // letter-spaced, like the page
   const a = "The Gillespie ", b = "Family";
   c.font = `${h1.fontWeight} 150px ${h1.fontFamily}`; const wa = c.measureText(a).width;
   c.font = `${em.fontStyle} ${h1.fontWeight} ${SCENE === "heirloom" ? 160 : 150}px ${em.fontFamily}`; const wb = c.measureText(b).width;
