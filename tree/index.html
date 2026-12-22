@@ -51,6 +51,25 @@
   --bg:#f3dab4;--surface:#fcf2df;--ink:#2e1f14;--muted:#7a5b40;--line:#e3c49a;--ring:#b37a35;
   --brass:#b0702a;--shadow:rgba(120,60,10,.25);color-scheme:light;
 }
+/* Summer: full green under a clear blue sky */
+:root[data-scene="summer"]{
+  --bg:#dfeaf0;--surface:#fbfcf8;--ink:#1d2a22;--muted:#536459;--line:#c6d4ca;--ring:#7d6a52;
+  --brass:#8a6526;--shadow:rgba(30,50,40,.18);color-scheme:light;
+  --g-paper:#3a78b0;--g-paper2:#245584;--g-ribbon:#f4e3a1;--g-ribbon2:#c9ae5c;
+  --dim:rgba(20,40,30,.25);--glow:#fff4c0;--name-halo:rgba(251,252,248,.94);
+}
+/* Spring: blossom in the crown and a soft, pale sky */
+:root[data-scene="spring"]{
+  --bg:#f1ecf0;--surface:#fffcfd;--ink:#2a2026;--muted:#6a5a62;--line:#e1d2da;--ring:#8a6a5a;
+  --brass:#a3566e;--shadow:rgba(60,30,45,.16);color-scheme:light;
+  --g-paper:#efb3c3;--g-paper2:#d68aa0;--g-ribbon:#fbf3e4;--g-ribbon2:#d8c7ae;
+  --dim:rgba(50,30,40,.22);--glow:#fff1f5;--name-halo:rgba(255,252,253,.94);
+}
+[data-scene="summer"] body{background-color:var(--bg);background-image:linear-gradient(180deg,#9fc4e4 0%,#bdd7ec 22%,#dceaf2 48%,#e9f0e4 78%,#e2ebd6 100%)}
+[data-scene="spring"] body{background-color:var(--bg);background-image:linear-gradient(180deg,#b7d3ee 0%,#d9e6f4 26%,#f4eaf0 56%,#f2eee6 80%,#eef0e2 100%)}
+[data-scene="summer"] .person .disc,[data-scene="spring"] .person .disc{fill:#fffdf8;stroke:var(--ring);stroke-width:2.2}
+[data-scene="summer"] .person .bob,[data-scene="spring"] .person .bob{filter:drop-shadow(0 4px 6px rgba(30,40,30,.28))}
+[data-scene="spring"] h1 em{color:#b25877}
 /* Christmas Night: a snowy evening; always dark */
 :root[data-scene="night"]{
   --bg:#0b1430;--surface:#16213f;--ink:#f4eddc;--muted:#a9b3cb;--line:#2b3961;--ring:#c9a45c;
@@ -584,6 +603,8 @@ section.timeline[hidden]{display:none}
     <div class="controls">
       <div class="seg" role="group" aria-label="Look of the tree">
         <button data-scene="night">Christmas Night</button>
+        <button data-scene="spring" class="season-look">Spring</button>
+        <button data-scene="summer" class="season-look">Summer</button>
         <button data-scene="day">Golden Hour</button>
         <button data-scene="heirloom">Heirloom</button>
       </div>
@@ -727,8 +748,16 @@ const PEOPLE = [
    the crown. A couple's two branches curve in and join in a knot of wood, and their children's
    branches grow up out of that knot. Someone who married in sits on a short twig beside their partner. */
 
-let SCENE = "night";
-try { const v = localStorage.getItem("ft-scene"); if (["night","day","heirloom"].includes(v)) SCENE = v; } catch (e) {}
+// the tree follows the real seasons: Christmas Night in winter, blossoms in spring, full green in summer,
+// and autumn-coloured Golden Hour in the fall. ?season=spring (etc.) previews another season.
+const SEASON = (() => {
+  const q = location.search.match(/[?&]season=(winter|spring|summer|autumn)\b/); if (q) return q[1];
+  const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn";
+})();
+const LOOKS = ["night", "day", "heirloom", "spring", "summer"];
+let SCENE = { winter:"night", spring:"spring", summer:"summer", autumn:"day" }[SEASON];
+try { const v = JSON.parse(localStorage.getItem("ft-look") || "null"); if (v && v.season === SEASON && LOOKS.includes(v.scene)) SCENE = v.scene; } catch (e) {}
+const BRIGHT = () => SCENE === "spring" || SCENE === "summer";
 document.documentElement.dataset.scene = SCENE;
 // a fixed pseudo-random number for a point, so decorations never disturb the tree's own random layout
 const hash = (x, y) => { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -1178,7 +1207,17 @@ function paintLeaf(lf, S){
   ctx.fillStyle =
     SCENE === "night" ? nightLeaf(lf, h, sat, l, L)
     : SCENE === "heirloom" ? (hash(lf.y, lf.x) < .28 ? `hsla(${(34 + L * 10).toFixed(0)},62%,${(58 + L * 10).toFixed(0)}%,.3)` : `hsla(${(h - 10).toFixed(0)},${(sat * .75 + 6).toFixed(0)}%,${(l * .55 + 36).toFixed(0)}%,.3)`)
+    : BRIGHT() ? brightLeaf(lf, h, sat, l, L)
     : goldenLeaf(lf, h, sat, l, L);
+  if (isBlossom(lf)){
+    const m = lf.s * (lf.sz || 1) * S * .75;
+    ctx.setTransform(m, 0, 0, m, lf.x * S, lf.y * S);
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++){ const a = lf.a + i * 1.2566; ctx.moveTo(Math.cos(a) * 3.2 + 2.2, Math.sin(a) * 3.2); ctx.arc(Math.cos(a) * 3.2, Math.sin(a) * 3.2, 2.2, 0, 6.283); }
+    ctx.fill();
+    ctx.fillStyle = "rgba(220,170,60,.9)"; ctx.beginPath(); ctx.arc(0, 0, 1.2, 0, 6.283); ctx.fill();
+    return;
+  }
   if (SCENE === "night" && lf.snow){
     // snow settles as soft, flat-bottomed mounds that run together, not as leaf shapes
     const m = lf.s * (lf.sz || 1) * S * .95;
@@ -1200,11 +1239,28 @@ function paintLeaf(lf, S){
 }
 // golden hour: the sun sits low behind the tree, so leaves near it glow gold and the rest fall into warm shade
 const SUN = { x:1075, y:1146 };
+// spring and summer: clear daylight from the upper left; in spring, the crown is dotted with blossom
+const isBlossom = lf => SCENE === "spring" && hash(lf.y * 1.3, lf.x) < .3;
+function brightLeaf(lf, h, sat, l, L){
+  const occ = crownOcc(lf), v = (lf.ox || 0) * -.45 + (lf.oy || 0) * -.89;
+  if (isBlossom(lf)){
+    const pink = hash(lf.x, lf.y * 2) < .6;
+    return `hsl(${pink ? 342 : 40},${pink ? 72 : 45}%,${Math.min(97, (pink ? 84 : 94) + v * 5 - (lf.back ? 6 : 0)).toFixed(0)}%)`;
+  }
+  if (SCENE === "spring") return `hsl(${(h - 10).toFixed(0)},${(sat + 14).toFixed(0)}%,${Math.min(72, (l * .9 + 14) * occ + v * 6).toFixed(0)}%)`;
+  return `hsl(${(h + 2).toFixed(0)},${(sat + 8).toFixed(0)}%,${Math.min(64, (l * .92 + 5) * occ + v * 7 * (lf.back ? .7 : 1)).toFixed(0)}%)`;
+}
 function goldenLeaf(lf, h, sat, l, L){
   const gl = Math.exp(-Math.hypot(lf.x - SUN.x, lf.y - SUN.y) / 520);
   const top = Math.max(0, (560 - lf.y) / 560) * L;        // the top of the crown catches the last direct light
   const edge = hash(lf.x * 3, lf.y) < .22 * (L + gl) ? 1 : 0;      // leaves the light shines through
-  const H = h - 26 - 34 * gl - 30 * top - 14 * edge, Sx = sat + 14 + 40 * gl + 26 * top + 20 * edge;
+  let H = h - 26 - 34 * gl - 30 * top - 14 * edge, Sx = sat + 14 + 40 * gl + 26 * top + 20 * edge;
+  if (SEASON === "autumn"){
+    // in the fall the crown turns: crimson, rust, orange and gold, with a little green left deep inside
+    const a = hash(lf.x * .7 + 3, lf.y * 1.1);
+    if (a > .14 * crownOcc(lf) * 1.6) H = 4 + a * 44;
+    Sx = Math.min(92, Sx + 12);
+  }
   // each clump is lit on the side facing the sun, and the middle of the crown sits in its own shade
   const dx = SUN.x - lf.x, dy = SUN.y - lf.y, dm = Math.hypot(dx, dy) || 1, v = (lf.ox || 0) * dx / dm + (lf.oy || 0) * dy / dm;
   const occ = crownOcc(lf);
@@ -1698,6 +1754,42 @@ function paintNightHills(){
   }
 }
 
+/* ---------- Spring and Summer: hazy hills under a bright sky, with a few clouds ---------- */
+function paintDayLandscape(){
+  const spring = SCENE === "spring";
+  let g = ctx.createRadialGradient(240, 60, 0, 240, 60, 900);
+  g.addColorStop(0, "rgba(255,252,236,.55)"); g.addColorStop(1, "rgba(255,252,236,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, VB.w, VB.h);
+  // clouds: soft clusters of overlapping puffs, kept to the open sky at the sides
+  [[120, 150, 1], [1540, 110, 1.2], [1450, 300, .7], [90, 420, .6]].forEach(([cx, cy, k], j) => {
+    for (let i = 0; i < 9; i++){
+      const x = cx + (hash(i, j + 61) - .5) * 160 * k, y = cy + (hash(j + 62, i) - .5) * 34 * k, r = (28 + hash(i + 9, j) * 30) * k;
+      const q = ctx.createRadialGradient(x, y - r * .3, 0, x, y, r);
+      q.addColorStop(0, "rgba(255,255,255,.75)"); q.addColorStop(.7, "rgba(248,250,255,.45)"); q.addColorStop(1, "rgba(248,250,255,0)");
+      ctx.fillStyle = q; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+    }
+  });
+  // far hills, blue with distance; nearer hills green
+  ctx.beginPath(); ctx.moveTo(0, GROUND + 10);
+  for (let x = 0; x <= VB.w; x += 10) ctx.lineTo(x, ridge(x, GROUND - 40, 40, .0052, 1.8));
+  ctx.lineTo(VB.w, GROUND + 10); ctx.closePath();
+  ctx.fillStyle = spring ? "rgba(150,176,200,.5)" : "rgba(128,160,186,.5)"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, GROUND + 10);
+  for (let x = 0; x <= VB.w; x += 10) ctx.lineTo(x, ridge(x, GROUND - 10, 26, .009, 3.7));
+  ctx.lineTo(VB.w, GROUND + 10); ctx.closePath();
+  g = ctx.createLinearGradient(0, GROUND - 50, 0, GROUND + 10);
+  g.addColorStop(0, spring ? "rgba(150,190,110,.75)" : "rgba(108,150,80,.8)"); g.addColorStop(1, spring ? "rgba(120,168,90,.8)" : "rgba(86,128,62,.85)");
+  ctx.fillStyle = g; ctx.fill();
+  g = ctx.createLinearGradient(0, GROUND - 60, 0, GROUND + 4);
+  g.addColorStop(0, "rgba(230,240,248,0)"); g.addColorStop(1, "rgba(230,240,248,.35)");
+  ctx.fillStyle = g; ctx.fillRect(0, GROUND - 60, VB.w, 64);
+  // the meadow the tree stands in
+  g = ctx.createLinearGradient(0, GROUND - 6, 0, VB.h);
+  g.addColorStop(0, spring ? "rgba(146,186,98,.95)" : "rgba(104,148,70,.95)"); g.addColorStop(.45, spring ? "rgba(126,168,84,.75)" : "rgba(86,128,56,.75)");
+  g.addColorStop(1, "rgba(86,128,56,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, GROUND - 6, VB.w, VB.h);
+}
+
 /* ---------- Daylight: a lawn ---------- */
 function paintLawn(S){
   ctx.save();
@@ -1927,10 +2019,12 @@ function paint(){
   if (SCENE === "day"){ ctx.setTransform(S, 0, 0, S, 0, 0); paintSunGlow(); onLayer(S, paintLandscape, false); }
   if (SCENE === "heirloom"){ ctx.setTransform(S, 0, 0, S, 0, 0); paintInkSunset(); }
   if (SCENE === "night") onLayer(S, paintNightHills, false);
+  if (BRIGHT()) onLayer(S, paintDayLandscape, false);
   mainCtx = ctx = treeCtx;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (SCENE === "heirloom"){ ctx.setTransform(S, 0, 0, S, 0, 0); paintInkGround(); }
+  if (BRIGHT()) paintLawn(S);
 
   backLeaves.forEach(lf => paintLeaf(lf, S));
   ctx.setTransform(S, 0, 0, S, 0, 0);
@@ -1948,6 +2042,8 @@ function paint(){
   } else if (SCENE === "day"){
     paintGrass();
     paintRays();
+  } else if (BRIGHT()){
+    paintGrass();
   }
 
   ctx.setTransform(S, 0, 0, S, 0, 0);
@@ -1955,6 +2051,7 @@ function paint(){
     const r = Math.max(16, k.r * 1.45);
     if (SCENE === "night") paintBauble(k.x, k.y + 6, r * .95);
     else if (SCENE === "heirloom") paintInkApple(k.x, k.y + 4, r * .9);
+    else if (BRIGHT()) paintApple(k.x, k.y + 4, r);
     else {
       paintApple(k.x, k.y + 4, r);
       // a gold rim where the low sun catches the apple
@@ -2571,6 +2668,10 @@ async function makeCard(){
     g = c.createRadialGradient(mx, my, mr, mx, my, mr * 4); g.addColorStop(0, "rgba(235,240,255,.35)"); g.addColorStop(1, "rgba(235,240,255,0)");
     c.fillStyle = g; c.beginPath(); c.arc(mx, my, mr * 4, 0, 6.283); c.fill();
     c.fillStyle = "#f6f5ee"; c.beginPath(); c.arc(mx, my, mr, 0, 6.283); c.fill();
+  } else if (BRIGHT()){
+    const g = c.createLinearGradient(0, 0, 0, H);
+    (SCENE === "spring" ? ["#b7d3ee", "#d9e6f4", "#f4eaf0", "#eef0e2"] : ["#9fc4e4", "#bdd7ec", "#dceaf2", "#e2ebd6"]).forEach((col, i) => g.addColorStop(i / 3, col));
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
   } else if (SCENE === "day"){
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#d9aa9a"); g.addColorStop(.3, "#f1cfa8"); g.addColorStop(.7, "#f6dfb7"); g.addColorStop(1, "#ecc99a");
     c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -2605,9 +2706,9 @@ async function makeCard(){
       const g = c.createRadialGradient(p.x - R * .3, p.y - R * .35, 0, p.x, p.y, R * 1.1);
       g.addColorStop(0, oc[0]); g.addColorStop(.55, oc[1]); g.addColorStop(1, oc[2]); c.fillStyle = g;
       c.shadowColor = "rgba(255,214,140,.4)"; c.shadowBlur = 14;
-    } else c.fillStyle = SCENE === "day" ? "#fdf6e7" : "#f8f0de";
+    } else c.fillStyle = SCENE === "day" ? "#fdf6e7" : BRIGHT() ? "#fffdf8" : "#f8f0de";
     c.beginPath(); c.arc(p.x, p.y, R, 0, 6.283); c.fill(); c.shadowBlur = 0;
-    c.strokeStyle = SCENE === "night" ? "#e6c27a" : SCENE === "day" ? "#b98234" : "#3b2a1c"; c.lineWidth = SCENE === "day" ? 2.6 : 1.6; c.stroke();
+    c.strokeStyle = SCENE === "night" ? "#e6c27a" : SCENE === "day" ? "#b98234" : BRIGHT() ? "#7d6a52" : "#3b2a1c"; c.lineWidth = SCENE === "day" ? 2.6 : 1.6; c.stroke();
     c.font = `${iniStyle.fontWeight} 24px ${iniStyle.fontFamily}`; c.textAlign = "center"; c.textBaseline = "middle";
     c.fillStyle = SCENE === "night" ? (oi === 3 ? "#3a2508" : "#fff3d9") : SCENE === "day" ? "#5a3814" : "#3b2a1c";
     c.fillText(initials(p), p.x, p.y + 1);
@@ -2661,7 +2762,7 @@ function setScene(next, save = true){
   SCENE = next;
   document.documentElement.dataset.scene = next;
   segBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scene === next)));
-  if (save) try { localStorage.setItem("ft-scene", next); } catch (e) {}
+  if (save) try { localStorage.setItem("ft-look", JSON.stringify({ scene:next, season:SEASON })); } catch (e) {}
   lastW = 0; repaint(); sizeSky();
   fitTags();
 }
@@ -2676,6 +2777,8 @@ function changeScene(next){
   setTimeout(() => { go(); cur.classList.remove("on"); setTimeout(() => cur.remove(), 700); }, 560);
 }
 segBtns.forEach(b => b.addEventListener("click", () => changeScene(b.dataset.scene)));
+// the Spring and Summer looks appear in their own season
+segBtns.forEach(b => { if (b.classList.contains("season-look") && b.dataset.scene !== SEASON) b.hidden = true; });
 
 // depth: the pointer gently shifts the far and near layers against the tree
 const par = { x:0, y:0, tx:0, ty:0 };
@@ -2813,6 +2916,8 @@ function drawLights(now){
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
   if (SCENE === "day") return drawMotes(c, now);
+  if (SCENE === "spring") return drawPetals(c, now);
+  if (SCENE === "summer") return;
   if (SCENE === "heirloom") return drawInk(c, now);
   if (SCENE !== "night") return;
   const S = lightCanvas.width / VB.w, t = now / 1000;
@@ -2890,6 +2995,23 @@ function drawLights(now){
     c.beginPath(); c.moveTo(g.x * S - L, g.y * S); c.lineTo(g.x * S + L, g.y * S); c.moveTo(g.x * S, g.y * S - L); c.lineTo(g.x * S, g.y * S + L); c.stroke();
   });
   c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
+}
+
+// spring: blossom petals let go and drift down on the breeze
+const petals = Array.from({ length:16 }, (_, i) => ({ x:200 + hash(i, 151) * 1300, sp:.5 + hash(i, 152) * .7, ph:hash(i, 153) * 6.283, s:.7 + hash(i, 154) * .6, d:hash(i, 155) * 60 }));
+function drawPetals(c, now){
+  if (reduce || revealY > -100) return;
+  const S = lightCanvas.width / VB.w, t = now / 1000;
+  petals.forEach(f => {
+    const period = 22 / f.sp, k = ((t + f.d) % period) / period;
+    const y = 220 + k * (GROUND - 200), x = f.x + Math.sin(t * 1.1 * f.sp + f.ph) * 50 + k * 120;
+    const rot = t * 1.5 * f.sp + f.ph, flip = Math.abs(Math.cos(t * 2.4 * f.sp + f.ph));
+    c.save(); c.globalAlpha = Math.min(1, Math.sin(Math.PI * k) * 2.5) * .9;
+    c.setTransform(S * f.s * Math.cos(rot), S * f.s * Math.sin(rot), -S * f.s * Math.sin(rot) * flip, S * f.s * Math.cos(rot) * flip, x * S, y * S);
+    c.fillStyle = hash(f.x, 2) < .6 ? "#f7c6d3" : "#fbf1ea";
+    c.beginPath(); c.ellipse(0, 0, 4.5, 3, 0, 0, 6.283); c.fill();
+    c.restore();
+  });
 }
 
 // heirloom: now and then a fine pen line draws itself along one of the branches, then fades
