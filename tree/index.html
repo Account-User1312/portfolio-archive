@@ -918,6 +918,7 @@ function outOf(parent, t, end, w0, w1, side, c1, c2, fadeLen = 34){
   b.jit = makeJit(Math.min(b.len * .03, 8));
   b.fiss = fissFor(w0);
   b.fade = Math.min(.22, fadeLen / b.len);   // the blend stays inside the parent's wood
+  b.parent = parent; b.fromT = t;             // where it leaves its parent, so a lit line can stop there
   wood.push(b);
   return b;
 }
@@ -961,6 +962,7 @@ function greatLimb(side, list, tAt, w0 = 62){
   const main = outOf(trunk, tAt ?? (side < 0 ? .3 : .42), V(last.x, last.y), w0, ROOT_W, side,
     s => add(s, V(side * 30, -82)), V(last.x - side * 50, last.y + 165));
   main.carries = list.map(a => a.key || a.person);
+  main.endKey = last.key || last.person;      // the family at the far end of this limb
   setAnchor(last);
   list.slice(0, -1).forEach(a => {
     const t = nearestT(main, a.x), p = along(main, t), rise = p.y - a.y;
@@ -2182,8 +2184,8 @@ function lineage(id){
   byId[id].spouses.forEach(s => set.add(s.id));
   return set;
 }
-const glowPath = b => {
-  const n = 28, t0 = b.fade ? b.fade * .6 : 0, t1 = b.tEnd || 1;
+const glowPath = (b, upTo) => {
+  const n = 28, t0 = b.fade ? b.fade * .6 : 0, t1 = upTo != null ? upTo : (b.tEnd || 1);
   let d = "";
   for (let i = 0; i <= n; i++){ const a = along(b, t0 + (t1 - t0) * i / n); d += (i ? "L" : "M") + a.x.toFixed(1) + " " + a.y.toFixed(1); }
   return d;
@@ -2192,12 +2194,21 @@ const branchFor = {};
 wood.forEach(b => { if (b.person && !b.kind?.startsWith("twig")) branchFor[b.person] = b; });
 function glowFor(set){
   const list = [];
-  // the founders' roots: the trunk and the great limbs that carry each family in the line
-  const keyIn = k => k.split("+").some(id => set.has(id) && !byId[id].parents.length);
-  const rootsIn = wood.filter(b => b.carries && b.carries.some(k => (byId[k] ? set.has(k) : keyIn(k))));
-  if (rootsIn.length || anchors.some(a => a === leaderAnchor && a.key && keyIn(a.key))) list.push([trunk, 0]);
-  rootsIn.forEach(b => list.push([b, 1]));
-  if (leaderAnchor && leaderAnchor.key && keyIn(leaderAnchor.key)) list.push([trunk, 0]);
+  // the founders' roots: the trunk and the great limbs that carry each family in the line.
+  // Each piece is lit only as far as the line actually travels along it: a limb stops where the
+  // family's own branch leaves it, and the trunk stops where that limb leaves the trunk.
+  const keyIn = k => byId[k] ? set.has(k) : k.split("+").some(id => set.has(id) && !byId[id].parents.length);
+  const subs = wood.filter(b => b.carries && b.parent && b.parent !== trunk && keyIn(b.carries[0]));
+  let trunkTo = leaderAnchor && leaderAnchor.key && keyIn(leaderAnchor.key) ? 1 : -1;
+  wood.filter(b => b.carries && b.parent === trunk).forEach(main => {
+    let to = keyIn(main.endKey) ? 1 : -1;
+    subs.forEach(sb => { if (sb.parent === main) to = Math.max(to, Math.min(1, sb.fromT + .02)); });
+    if (to < 0) return;
+    list.push([main, 1, to]);
+    trunkTo = Math.max(trunkTo, Math.min(1, main.fromT + .03));
+  });
+  subs.forEach(sb => list.push([sb, 1.5]));
+  if (trunkTo > 0) list.push([trunk, 0, trunkTo]);
   // each couple in the line, and the branch up to each child in it
   wood.forEach(b => {
     if (b.couple && set.has(b.partner) && b.couple.split("+").every(id => set.has(id))) list.push([b, 2 + byId[b.partner].gen]);
@@ -2219,8 +2230,8 @@ function setFocus(id, custom){
   const set = custom || lineage(id);
   Object.values(nodeEls).forEach(n => n.g.classList.toggle("lit", set.has(n.p.id)));
   gVows.querySelectorAll("g").forEach(v => v.classList.toggle("lit", set.has(v.dataset.a) && set.has(v.dataset.b)));
-  glowFor(set).forEach(([b, order]) => {
-    const e = mk("path", { d:glowPath(b), class:"glow", pathLength:1, style:`--d:${(order * .14).toFixed(2)}s;--w:${Math.max(3, Math.min(9, b.w0 * .22)).toFixed(1)}px` }, gGlow);
+  glowFor(set).forEach(([b, order, upTo]) => {
+    const e = mk("path", { d:glowPath(b, upTo), class:"glow", pathLength:1, style:`--d:${(order * .14).toFixed(2)}s;--w:${Math.max(3, Math.min(9, b.w0 * .22)).toFixed(1)}px` }, gGlow);
     requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add("on")));
   });
 }
