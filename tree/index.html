@@ -1092,7 +1092,8 @@ function clump(list, cx, cy, r, n, back, big = 1){
     const ox = (x - cx) / r, oy = (y - cy) / (r * .85);
     list.push({ x, y, a:rand(0, 6.283), s:rand(.75, 1.25) * (back ? 1.1 : 1) * big, c, ox, oy, back,
       sq:.45 + .55 * hash(y, x * 1.7), sz:.8 + .5 * hash(x * 2.3, y),
-      snow:oy < -.42 && hv < .55, ink:hv > .93 });
+      // snow settles only on the tops of clumps on the crown's upper, outer surface, not deep inside the tree
+      snow:oy < -.5 && hv < .5 && y < 780 && crownOcc({ x, y }) > .84, ink:hv > .93 });
   }
 }
 PEOPLE.forEach(p => clump(backLeaves, p.x, p.y - 22, 78, 120, true));
@@ -1231,7 +1232,7 @@ function paintLeaf(lf, S){
   }
   if (SCENE === "night" && lf.snow){
     // snow settles as soft, flat-bottomed mounds that run together, not as leaf shapes
-    const m = lf.s * (lf.sz || 1) * S * .95;
+    const m = lf.s * (lf.sz || 1) * S * .85;
     ctx.setTransform(m, 0, 0, m, lf.x * S, lf.y * S);
     ctx.beginPath();
     ctx.moveTo(-6.5, 1.6);
