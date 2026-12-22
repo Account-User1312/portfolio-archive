@@ -1092,6 +1092,28 @@ function clump(list, cx, cy, r, n, back, big = 1){
   }
 }
 PEOPLE.forEach(p => clump(backLeaves, p.x, p.y - 22, 78, 120, true));
+// every clump of leaves has to grow from wood: points along the branches and twigs, to find the nearest
+const woodPts = [];
+const addWoodPts = b => { if (b.kind === "root" || b === trunk) return; const n = Math.max(3, Math.round(b.len / 12));
+  for (let i = 0; i <= n; i++){ const a = along(b, i / n); woodPts.push([a.x, a.y, widthAt(b, i / n), a.tx, a.ty]); } };
+wood.forEach(addWoodPts);
+function nearestWood(x, y){
+  let best = null, bd = Infinity;
+  for (const p of woodPts){ const d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < bd){ bd = d; best = p; } }
+  return [best, Math.sqrt(bd)];
+}
+// if a clump has no branch near it, a twig grows out from the nearest wood to carry it; too far, and it isn't grown at all
+function reachFor(cx, cy){
+  const [p, d] = nearestWood(cx, cy);
+  if (!p || d > 230) return false;
+  if (d < 38) return true;
+  const w0 = Math.min(5.5, Math.max(1.8, p[2] * .45));
+  const dir = norm(add(norm(V(cx - p[0], cy - p[1])), V(0, -.35)));
+  const tw = makeBranch(V(p[0], p[1]), dir, V(cx, cy), w0, w0 * .5, .12, "twig");
+  wood.push(tw); addWoodPts(tw);
+  sprout(V(cx, cy), dir, w0 * .5, 2);
+  return true;
+}
 // the crown: a broad dome of foliage, densest near the top, thinning toward its lower edge
 for (let y = 70; y < 930; y += 46){
   for (let x = 50; x < VB.w - 50; x += 50){
@@ -1099,7 +1121,8 @@ for (let y = 70; y < 930; y += 46){
     const dx = (cx - 840) / 810, dy = (cy - 492) / 432;
     const inside = dx * dx + dy * dy;
     if (inside > 1 || (cy > 830 && rand() < (cy - 830) / 110)) continue;
-    if (rand() < .22) continue;      // open gaps where the sky shows through
+    if (rand() < .06) continue;      // a few small gaps where the sky shows through
+    if (!reachFor(cx, cy)) continue;
     clump(backLeaves, cx, cy, 44, Math.round(58 * (1 - inside * .45)), true, 1.3);
     // some foliage hangs in front of the wood, so branches weave in and out of the leaves
     if (rand() < .13) clump(frontLeaves, cx + rand(-14, 14), cy + rand(-14, 14), 24, 26, false, 1.15);
