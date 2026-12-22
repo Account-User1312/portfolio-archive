@@ -540,36 +540,31 @@ section.timeline[hidden]{display:none}
         <linearGradient id="gSatinH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g-ribbon)"/><stop offset=".5" stop-color="#fff6dc" stop-opacity=".7"/><stop offset="1" style="stop-color:var(--g-ribbon2)"/></linearGradient>
         <linearGradient id="gLoop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".85"/><stop offset=".35" style="stop-color:var(--g-ribbon)"/><stop offset="1" style="stop-color:var(--g-ribbon2)"/></linearGradient>
         <linearGradient id="gFrontShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+        <linearGradient id="gSideShade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
         <radialGradient id="gFloor"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       </defs>
-      <ellipse class="g-floor" cx="136" cy="254" rx="112" ry="13" fill="url(#gFloor)"/>
+      <ellipse class="g-floor" cx="130" cy="254" rx="108" ry="12" fill="url(#gFloor)"/>
       <g class="g-box">
-        <!-- the box: front face, right side, and the ribbon wrapped round both -->
-        <path d="M40 128H180V250H40Z" fill="url(#gPaper)"/>
-        <path d="M40 128H180V250H40Z" fill="url(#gFrontShade)"/>
-        <path d="M180 128L222 108V228L180 250Z" fill="url(#gPaper)"/>
-        <path d="M180 128L222 108V228L180 250Z" fill="#000" opacity=".34"/>
-        <path d="M100 128H121V250H100Z" fill="url(#gSatinV)"/>
-        <path d="M196 120.4L206 115.6V237.6L196 242.6Z" style="fill:var(--g-ribbon2)"/>
-        <path d="M196 120.4L206 115.6V237.6L196 242.6Z" fill="#fff" opacity=".12"/>
-        <path d="M40 250H180L222 228" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/>
+        <!-- the box, seen straight on: everything is centred on x = 130 -->
+        <path d="M45 128H215V250H45Z" fill="url(#gPaper)"/>
+        <path d="M45 128H215V250H45Z" fill="url(#gFrontShade)"/>
+        <path d="M45 128H215V250H45Z" fill="url(#gSideShade)"/>
+        <path d="M119.5 128H140.5V250H119.5Z" fill="url(#gSatinV)"/>
+        <path d="M45 250H215" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/>
       </g>
       <g class="g-lid">
-        <!-- the lid overhangs the box a little: its top, front lip and side lip -->
-        <path d="M34 104L76 84H228L186 104Z" fill="url(#gPaper)"/>
-        <path d="M34 104L76 84H228L186 104Z" fill="#fff" opacity=".14"/>
-        <path d="M34 104H186V131H34Z" fill="url(#gPaper)"/>
-        <path d="M34 104H186V131H34Z" fill="url(#gFrontShade)" opacity=".7"/>
-        <path d="M186 104L228 84V110L186 131Z" fill="url(#gPaper)"/>
-        <path d="M186 104L228 84V110L186 131Z" fill="#000" opacity=".38"/>
-        <path d="M34 131H186L228 110" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/>
-        <path d="M34 131.8H186" stroke="#000" stroke-opacity=".28" stroke-width="3"/>
-        <path d="M100 104H121V131H100Z" fill="url(#gSatinV)"/>
-        <path d="M100 104L121 104L163 84L142 84Z" fill="url(#gSatinV)"/>
-        <path d="M46.6 98H198.6L215.4 90H63.4Z" fill="url(#gSatinH)"/>
-        <path d="M196 99.2L206 94.4V120.4L196 125.2Z" style="fill:var(--g-ribbon2)"/>
+        <!-- the lid: its top seen from just above, and a front lip that overhangs the box -->
+        <path d="M37 104L49 86H211L223 104Z" fill="url(#gPaper)"/>
+        <path d="M37 104L49 86H211L223 104Z" fill="#fff" opacity=".16"/>
+        <path d="M37 104H223V131H37Z" fill="url(#gPaper)"/>
+        <path d="M37 104H223V131H37Z" fill="url(#gFrontShade)" opacity=".7"/>
+        <path d="M37 104H223V131H37Z" fill="url(#gSideShade)"/>
+        <path d="M37 131.8H223" stroke="#000" stroke-opacity=".3" stroke-width="3"/>
+        <path d="M119.5 104H140.5V131H119.5Z" fill="url(#gSatinV)"/>
+        <path d="M119.5 104H140.5L139.6 86H120.4Z" fill="url(#gSatinV)"/>
+        <path d="M41 98H219L215 92H45Z" fill="url(#gSatinH)"/>
       </g>
-      <g class="g-bow"><g transform="translate(110.5 100) scale(1.38) translate(-131 -96)" style="transform-box:view-box;transform-origin:0 0">
+      <g class="g-bow"><g transform="translate(130 96) scale(1.38) translate(-131 -96)" style="transform-box:view-box;transform-origin:0 0">
         <!-- a full bow: two satin loops with their hollows, two tails, and the knot -->
         <path d="M128 97C121 112 113 124 101 140L110 144C121 129 128 116 133 100Z" style="fill:var(--g-ribbon2)"/>
         <path d="M134 97C144 110 154 121 168 131L161 137C149 125 140 113 132 100Z" style="fill:var(--g-ribbon2)"/>
