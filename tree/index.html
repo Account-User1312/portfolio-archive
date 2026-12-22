@@ -569,7 +569,7 @@ section.timeline[hidden]{display:none}
         <path d="M46.6 98H198.6L215.4 90H63.4Z" fill="url(#gSatinH)"/>
         <path d="M196 99.2L206 94.4V120.4L196 125.2Z" style="fill:var(--g-ribbon2)"/>
       </g>
-      <g class="g-bow"><g transform="translate(131 96) scale(1.38) translate(-131 -96)">
+      <g class="g-bow"><g transform="translate(131 95) scale(1.38) translate(-131 -96)" style="transform-box:view-box;transform-origin:0 0">
         <!-- a full bow: two satin loops with their hollows, two tails, and the knot -->
         <path d="M128 97C121 112 113 124 101 140L110 144C121 129 128 116 133 100Z" style="fill:var(--g-ribbon2)"/>
         <path d="M134 97C144 110 154 121 168 131L161 137C149 125 140 113 132 100Z" style="fill:var(--g-ribbon2)"/>
@@ -1092,8 +1092,8 @@ function clump(list, cx, cy, r, n, back, big = 1){
     const ox = (x - cx) / r, oy = (y - cy) / (r * .85);
     list.push({ x, y, a:rand(0, 6.283), s:rand(.75, 1.25) * (back ? 1.1 : 1) * big, c, ox, oy, back,
       sq:.45 + .55 * hash(y, x * 1.7), sz:.8 + .5 * hash(x * 2.3, y),
-      // snow settles only on the tops of clumps on the crown's upper, outer surface, not deep inside the tree
-      snow:oy < -.5 && hv < .5 && y < 780 && crownOcc({ x, y }) > .84, ink:hv > .93 });
+      // (snow on the leaves read as scattered specks, so on Christmas Night snow lies only on the branches and the ground)
+      snow:false, ink:hv > .93 });
   }
 }
 PEOPLE.forEach(p => clump(backLeaves, p.x, p.y - 22, 78, 120, true));
