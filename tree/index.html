@@ -7,7 +7,7 @@
 <meta name="description" content="The Gillespie family tree.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Gillespie Family">
-<meta property="og:description" content="Four generations, thirteen family names, and one tree that holds them all.">
+<meta property="og:description" content="Four generations, sixteen family names, and one tree that holds them all.">
 <meta property="og:url" content="https://nealgill.com/tree">
 <meta property="og:image" content="https://nealgill.com/tree/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -583,7 +583,7 @@ section.timeline[hidden]{display:none}
     <svg class="sprig" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3.5l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="var(--brass)"/><path d="M32 15L23 26h5l-10 12h6L12 52h40L40 38h6L36 26h5z" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><path d="M28 52v6h8v-6" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="31" r="2.2" fill="#c0302a"/><circle cx="37" cy="42" r="2.2" fill="#c0302a"/><circle cx="24" cy="46" r="2" fill="var(--brass)"/><circle cx="34" cy="24" r="1.7" fill="var(--brass)"/></svg>
     <p class="season-eyebrow" style="letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--brass);font-weight:600">Christmas 2026</p>
     <h2 id="introTitle">The Gillespie <em>Family</em></h2>
-    <p>Four generations, thirteen family names, and one tree that holds them all.</p>
+    <p>Four generations, sixteen family names, and one tree that holds them all.</p>
     <p class="dedication">For the whole family.<br>— Neal</p>
     <button class="begin" id="beginBtn">Watch it grow</button>
   </div>
@@ -593,7 +593,7 @@ section.timeline[hidden]{display:none}
   <header class="top">
     <div class="eyebrow season-eyebrow">Christmas 2026</div>
     <h1>The Gillespie <em>Family</em></h1>
-    <div class="surnames"><span>Gillespie</span><span>Guida</span><span>Walke</span><span>Henry</span><span>Snouffer</span><span>Boyd</span><span>Dawson</span><span>Redder</span><span>Siskind</span><span>Moses</span><span>Shoemaker</span><span>Valdez</span><span>Salas</span></div>
+    <div class="surnames"><span>Gillespie</span><span>Naughton</span><span>Guida</span><span>Ricciuti</span><span>Walke</span><span>Henry</span><span>Snouffer</span><span>Boyd</span><span>Dawson</span><span>Redder</span><span>Siskind</span><span>Williams</span><span>Moses</span><span>Shoemaker</span><span>Valdez</span><span>Salas</span></div>
     <p class="hint">The oldest generation sits on the low limbs, and each family grows upward to the youngest in the crown. Tap anyone to read their story.</p>
     <div class="controls">
       <div class="seg" role="group" aria-label="Look of the tree">
@@ -688,8 +688,10 @@ section.timeline[hidden]{display:none}
    ===================================================================== */
 const PEOPLE = [
   // Generation I · great-grandparents' generation (the lowest limbs)
-  { id:"hugh",       name:"Hugh Thomas Gillespie",    gen:0, x:300,  y:760, spouses:[{id:"ellen",status:"married"}] },
-  { id:"ellen",      name:"Ellen Gillespie",          gen:0, x:178,  y:748 },
+  { id:"hugh",       name:"Hugh Thomas Gillespie",    gen:0, x:300,  y:762, spouses:[{id:"ellen",status:"married"}] },
+  { id:"ellen",      name:"Ellen Naughton",           gen:0, x:192,  y:752 },
+  { id:"nicola",     name:"Nicola Guida",             gen:0, x:452,  y:805, spouses:[{id:"maria",status:"married"}] },
+  { id:"maria",      name:"Maria Ricciuti",           gen:0, x:566,  y:818 },
   { id:"vernell",    name:"Vernal Eugene Walke",      gen:0, x:695,  y:800, spouses:[{id:"ethell",status:"married"}] },
   { id:"ethell",     name:"Ethyl Eleanor Henry",      gen:0, x:812,  y:812 },
   { id:"raymond",    name:"Raymond Chester Snouffer", gen:0, x:930,  y:790, spouses:[{id:"mary",status:"married"}] },
@@ -701,14 +703,19 @@ const PEOPLE = [
 
   // Generation II · grandparents' generation
   { id:"john-sr",  name:"John Gillespie",       gen:1, x:330,  y:610, parents:["hugh","ellen"], spouses:[{id:"teresa",status:"married"}] },
-  { id:"teresa",   name:"Theresa Guida",        gen:1, x:465,  y:628 },
+  { id:"teresa",   name:"Theresa Guida",        gen:1, x:465,  y:628, parents:["nicola","maria"] },
   // Grandpa John's sisters
   { id:"mary-g",   name:"Mary Gillespie",       gen:1, x:205,  y:605, parents:["hugh","ellen"] },
-  { id:"margarite",name:"Margarite Gillespie",  gen:1, x:90,   y:650, parents:["hugh","ellen"] },
-  // Theresa's brothers (their parents aren't on the tree yet)
-  { id:"john-guida", name:"John Guida",         gen:1, x:585,  y:610, siblingOf:"teresa", sibWord:"Brother" },
-  { id:"nick-guida", name:"Nick Guida",         gen:1, x:680,  y:660, siblingOf:"teresa", sibWord:"Brother" },
-  { id:"lee",        name:"Lee Guida",          gen:1, x:575,  y:722, siblingOf:"teresa", sibWord:"Brother" },
+  { id:"margarite",name:"Margarite Gillespie",  gen:1, x:110,  y:682, parents:["hugh","ellen"] },
+  // Theresa's brothers
+  { id:"john-guida", name:"John Guida",         gen:1, x:585,  y:612, parents:["nicola","maria"] },
+  { id:"nick-guida", name:"Nick Guida",         gen:1, x:680,  y:660, parents:["nicola","maria"] },
+  { id:"lee",        name:"Lee Guida",          gen:1, x:615,  y:712, parents:["nicola","maria"] },
+  // Sarah's parents, and Alice's mother (her father is still being identified)
+  // the Siskinds join the tree through their daughter's marriage, so their branch grows from Nick's
+  { id:"larry",    name:"Larry Siskind",        gen:1, x:650,  y:522, spouses:[{id:"patricia",status:"married"}], inLaw:"nick" },
+  { id:"patricia", name:"Patricia Williams",    gen:1, x:752,  y:497 },
+  { id:"eve",      name:"Eve Redder",           gen:1, x:40,   y:575 },
   { id:"jerry",    name:"Jerry Walke",          gen:1, x:790,  y:600, parents:["vernell","ethell"], spouses:[{id:"verna",status:"married"}] },
   { id:"dick",     name:"Dick Snouffer",        gen:1, x:1088, y:640, parents:["raymond","mary"] },
   { id:"verna",    name:"Verna Mae Snouffer", tree:["Verna Mae","Snouffer"], gen:1, x:945, y:618, parents:["raymond","mary"] },
@@ -718,11 +725,11 @@ const PEOPLE = [
   // Generation III · parents, aunts & uncles
   { id:"maureen",  name:"Maureen Gillespie Dawson", tree:["Maureen","Dawson"], gen:2, x:175, y:440, parents:["john-sr","teresa"],
                    spouses:[{id:"keith",status:"married"}] },
-  { id:"keith",    name:"Keith Dawson",     gen:2, x:72,  y:500 },
+  { id:"keith",    name:"Keith Dawson",     gen:2, x:62,  y:468 },
   { id:"john",     name:"John Gillespie",   gen:2, x:310, y:395, parents:["john-sr","teresa"],
                    spouses:[{id:"alice",status:"married"}] },
-  { id:"alice",    name:"Alice Redder",     gen:2, x:205, y:318 },
-  { id:"sarah",    name:"Sarah Siskind",    gen:2, x:452, y:385 },
+  { id:"alice",    name:"Alice Redder",     gen:2, x:205, y:318, parents:["eve"] },
+  { id:"sarah",    name:"Sarah Siskind",    gen:2, x:560, y:310, parents:["larry","patricia"] },
   { id:"nick",     name:"Nick Gillespie",   gen:2, x:592, y:420, parents:["john-sr","teresa"],
                    spouses:[{id:"catherine",status:"former"},{id:"sarah",status:"married"}] },
   { id:"catherine",name:"Katharine Gillespie", gen:2, x:845, y:405, parents:["jerry","verna"],
@@ -733,7 +740,7 @@ const PEOPLE = [
   { id:"eric",     name:"Eric Valdez Moses", tree:["Eric","Valdez Moses"], gen:2, x:1525, y:520, parents:["thomas","judith"] },
 
   // Generation IV · the kids (the crown)
-  { id:"levi",     name:"Levi Gillespie-Siskind", gen:3, x:470, y:205, parents:["nick","sarah"] },
+  { id:"levi",     name:"Levi Gillespie-Siskind", gen:3, x:545, y:160, parents:["nick","sarah"] },
   { id:"jack",     name:"John “Jack” Gillespie", label:"Jack Gillespie", gen:3, x:655, y:225,
                    parents:["nick","catherine"], facts:{ Age:"32" } },
   { id:"neal",     name:"Neal Gillespie",   gen:3, x:800, y:190, parents:["nick","catherine"], facts:{ Age:"25" } },
@@ -927,7 +934,7 @@ const nearestT = (curve, x) => {
 const ROOT_W = 20;
 const anchors = [];
 Object.entries(unions).forEach(([key, u]) => {
-  if (u.kids.length && !u.a.parents.length && !u.b.parents.length) anchors.push({ x:u.u.x, y:u.u.y, key });
+  if (u.kids.length && !u.a.parents.length && !u.b.parents.length && !u.a.inLaw && !u.b.inLaw) anchors.push({ x:u.u.x, y:u.u.y, key });
 });
 PEOPLE.forEach(p => {
   if (!p.parents.length && childrenOf(p.id).some(c => c.parents.length === 1)) anchors.push({ x:p.x, y:p.y, person:p.id });
@@ -1010,6 +1017,17 @@ PEOPLE.filter(p => p.parents.length).sort((a, b) => a.gen - b.gen).forEach(c => 
   b.person = c.id;
   wood.push(b); grown.push(b);
   inW[c.id] = w1;
+});
+
+// in-law parents (inLaw: the partner their child married) are joined to that partner's branch
+Object.entries(unions).forEach(([key, u]) => {
+  const via = u.a.inLaw || u.b.inLaw; if (!via) return;
+  const host = grown.find(b => b.person === via); if (!host) return;
+  let best = .5, bd = Infinity;
+  for (let i = 0; i <= 60; i++){ const a = along(host, .35 + .6 * i / 60), d = Math.hypot(a.x - u.u.x, a.y - u.u.y); if (d < bd){ bd = d; best = .35 + .6 * i / 60; } }
+  const a = along(host, best), w = Math.min(8, Math.max(4, widthAt(host, best) * .7));
+  const b = makeBranch(V(a.x, a.y), norm(V(u.u.x - a.x, u.u.y - a.y - 20)), u.u, w, Math.max(4, (knotW[key] || 8) * .8), .1);
+  wood.push(b);
 });
 
 // a brother or sister whose parents aren't on the tree yet sits on a short branch off their sibling's
