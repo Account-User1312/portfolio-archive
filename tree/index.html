@@ -1387,6 +1387,7 @@ function paintWood(b){
     const m = Math.min(900, Math.round(b.len * (b.tEnd || 1) * b.w0 / 26));
     for (let i = 0; i < m; i++){
       const t = (b.tEnd || 1) * hash(i, b.w0 + b.len), a = along(b, t), hw = widthAt(b, t) / 2, o = (hash(b.len, i) * 2 - 1) * hw * .92;
+      if (b.fade && t < b.fade * 1.3) continue;       // where a limb blends out of its parent, only the parent's bark shows
       const dark = hash(i * 7, b.w0) < .6;
       ctx.fillStyle = dark ? "rgba(10,6,3,.22)" : (SCENE === "night" ? "rgba(200,212,240,.1)" : "rgba(255,226,180,.1)");
       ctx.fillRect(a.x + a.nx * o, a.y + a.ny * o, .9 + hash(i, 3) * 1.4, .7);
@@ -1398,6 +1399,7 @@ function paintWood(b){
     b.fiss.forEach(f => {
       const t1 = Math.min(f.t1, tEnd);
       if (t1 <= f.t0) return;
+      if (b.fade && f.t0 < b.fade * 1.3) return;      // no second set of grooves over the parent's, where the limb blends in
       const m = 10, L = [], Rt = [], LL = [], LR = [];
       for (let k = 0; k <= m; k++){
         const t = f.t0 + (t1 - f.t0) * k / m, a = along(b, t), hw = widthAt(b, t) / 2;
