@@ -2290,7 +2290,10 @@ function glowFor(set){
   if (trunkTo > 0) list.push([trunk, 0, trunkTo]);
   // each couple in the line, and the branch up to each child in it
   wood.forEach(b => {
-    if (b.couple && set.has(b.partner) && b.couple.split("+").every(id => set.has(id))) list.push([b, 2 + byId[b.partner].gen]);
+    // a partner's branch to their couple's knot is lit when both partners are in the line, or when the line
+    // carries on through their children (hover an elder and the path up through each generation stays joined)
+    if (b.couple && set.has(b.partner) && (b.couple.split("+").every(id => set.has(id)) || (unions[b.couple] && unions[b.couple].kids.some(k => set.has(k.id)))))
+      list.push([b, 2 + byId[b.partner].gen]);
   });
   PEOPLE.forEach(p => { if (set.has(p.id) && branchFor[p.id] && p.parents.some(x => set.has(x))) list.push([branchFor[p.id], 3 + p.gen]); });
   return [...new Map(list.map(x => [x[0], x])).values()];
