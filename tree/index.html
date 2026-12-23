@@ -1139,9 +1139,13 @@ for (let y = 70; y < 930; y += 46){
     const cx = x + rand(-18, 18), cy = y + rand(-16, 16);
     const dx = (cx - 840) / 810, dy = (cy - 492) / 432;
     const inside = dx * dx + dy * dy;
-    if (inside > 1 || (cy > 830 && rand() < (cy - 830) / 110)) continue;
+    // in the middle, the back of the crown comes down a little lower, around the top of the trunk:
+    // full clumps behind the wood, with no stray twigs and nothing in front of the trunk
+    const centreBack = cy > 790 && Math.abs(cx - 800) < 150;
+    if (inside > 1 || (!centreBack && cy > 830 && rand() < (cy - 830) / 110)) continue;
     if (rand() < .06) continue;      // a few small gaps where the sky shows through
-    // the crown's underside stays clear around the trunk, so no stray sprigs hang below the lowest limbs
+    if (centreBack){ if (cy <= 870) clump(backLeaves, cx, cy, 50, 72, true, 1.3); continue; }
+    // either side of that, the underside stays clear, so no stray sprigs hang below the lowest limbs
     if (cy > 790 && Math.abs(cx - 800) < 300) continue;
     if (!reachFor(cx, cy)) continue;
     clump(backLeaves, cx, cy, 44, Math.round(58 * (1 - inside * .45)), true, 1.3);
