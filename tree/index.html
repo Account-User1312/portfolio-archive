@@ -1141,6 +1141,8 @@ for (let y = 70; y < 930; y += 46){
     const inside = dx * dx + dy * dy;
     if (inside > 1 || (cy > 830 && rand() < (cy - 830) / 110)) continue;
     if (rand() < .06) continue;      // a few small gaps where the sky shows through
+    // the crown's underside stays clear around the trunk, so no stray sprigs hang below the lowest limbs
+    if (cy > 790 && Math.abs(cx - 800) < 300) continue;
     if (!reachFor(cx, cy)) continue;
     clump(backLeaves, cx, cy, 44, Math.round(58 * (1 - inside * .45)), true, 1.3);
     // some foliage hangs in front of the wood, so branches weave in and out of the leaves
@@ -1157,7 +1159,7 @@ tips.forEach(tp => { clump(backLeaves, tp.x, tp.y, tp.r * 1.25, 34, true); clump
 (() => {
   const CELL = 24, grid = new Map();
   const cellKey = (x, y) => Math.floor(x / CELL) + "," + Math.floor(y / CELL);
-  wood.filter(b => b !== trunk && b.kind !== "twig" && b.kind !== "root" && b.w0 >= 5).forEach(b => {
+  wood.filter(b => b.kind !== "twig" && b.kind !== "root" && b.w0 >= 5).forEach(b => {      // the trunk too
     const n = Math.max(6, Math.round(b.len / 6));
     for (let i = 0; i <= n; i++){
       const t = i / n, a = along(b, t), h = widthAt(b, t) / 2;
