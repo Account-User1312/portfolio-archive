@@ -969,8 +969,9 @@ function greatLimb(side, list, tAt, w0 = 62){
   list.slice(0, -1).forEach(a => {
     const t = nearestT(main, a.x), p = along(main, t), rise = p.y - a.y;
     const sub = outOf(main, t, V(a.x, a.y), Math.min(widthAt(main, t) * .72, 36), ROOT_W, 0,
-      s => V(s.x, s.y - rise * .45), V(a.x, a.y + rise * .5), widthAt(main, t) * .42);
+      s => V(s.x, s.y - rise * .45), V(a.x, a.y + rise * .5), widthAt(main, t) * .75);
     sub.carries = [a.key || a.person];
+    sub.flare = .55;          // it widens where it meets the limb, the way a real branch collar does
     setAnchor(a);
   });
 }
@@ -2079,12 +2080,16 @@ function paint(){
   wood.filter(b => !b.fade && b !== trunk).sort((a, b) => a.w0 - b.w0).forEach(paintWood);
   // in ink, the great limbs pass behind the trunk; painted, they blend out of it
   if (SCENE !== "heirloom") paintWood(trunk);
-  wood.filter(b => b.fade).forEach(b => paintFaded(b, S));
+  // at night, each piece's snow goes on before any branch that grows out of it, so the snow tucks under the joins
+  if (SCENE === "night") wood.filter(b => !b.fade).forEach(paintSnowCaps);
+  wood.filter(b => b.fade).forEach(b => {
+    paintFaded(b, S);
+    if (SCENE === "night"){ ctx.setTransform(S, 0, 0, S, 0, 0); paintSnowCaps(b); }
+  });
   ctx.setTransform(S, 0, 0, S, 0, 0);
   if (SCENE === "heirloom") paintWood(trunk);
 
   if (SCENE === "night"){
-    wood.forEach(paintSnowCaps);
     paintWires();
     onLayer(S, paintSnowbank, false);
   } else if (SCENE === "day"){
@@ -2221,11 +2226,40 @@ function lineage(id){
   byId[id].spouses.forEach(s => set.add(s.id));
   return set;
 }
+// A branch that grows out of another runs alongside it for a while before it really separates.
+// Its glow starts where it separates, on the parent's own glowing line, and the parent's glow runs to that
+// same point: one line that forks, never two lines side by side or a jog at the join.
+function splitPoint(b){
+  if (b._split) return b._split;
+  const par = b.parent;
+  let res = { subT:0, parT:b.fromT || 0 };
+  for (let t = 0; t <= 1; t += .02){
+    const a = along(b, t);
+    let bd = Infinity, bt = 0;
+    for (let i = 0; i <= 120; i++){ const u = i / 120, q = along(par, u), d = Math.hypot(q.x - a.x, q.y - a.y); if (d < bd){ bd = d; bt = u; } }
+    res = { subT:t, parT:bt };
+    if (bd > widthAt(par, bt) * .5 + 2) break;
+  }
+  return (b._split = res);
+}
+// points joined by gentle curves, so a lit line never kinks
+const smoothPath = pts => {
+  let d = "M" + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+  for (let i = 1; i < pts.length - 1; i++){
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+    d += "Q" + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
+  }
+  const L = pts[pts.length - 1]; return d + "L" + L[0].toFixed(1) + " " + L[1].toFixed(1);
+};
 const glowPath = (b, upTo) => {
-  const n = 28, t0 = b.fade ? b.fade * .6 : 0, t1 = upTo != null ? upTo : (b.tEnd || 1);
-  let d = "";
-  for (let i = 0; i <= n; i++){ const a = along(b, t0 + (t1 - t0) * i / n); d += (i ? "L" : "M") + a.x.toFixed(1) + " " + a.y.toFixed(1); }
-  return d;
+  const n = 36, t1 = upTo != null ? upTo : (b.tEnd || 1), pts = [];
+  let t0 = 0;
+  if (b.parent && b.fromT != null){
+    const sp = splitPoint(b), p = along(b.parent, sp.parT);
+    pts.push([p.x, p.y]); t0 = sp.subT;
+  }
+  for (let i = 0; i <= n; i++){ const a = along(b, t0 + (t1 - t0) * i / n); pts.push([a.x, a.y]); }
+  return smoothPath(pts);
 };
 const branchFor = {};
 wood.forEach(b => { if (b.person && !b.kind?.startsWith("twig")) branchFor[b.person] = b; });
@@ -2239,10 +2273,10 @@ function glowFor(set){
   let trunkTo = leaderAnchor && leaderAnchor.key && keyIn(leaderAnchor.key) ? 1 : -1;
   wood.filter(b => b.carries && b.parent === trunk).forEach(main => {
     let to = keyIn(main.endKey) ? 1 : -1;
-    subs.forEach(sb => { if (sb.parent === main) to = Math.max(to, Math.min(1, sb.fromT + .02)); });
+    subs.forEach(sb => { if (sb.parent === main) to = Math.max(to, splitPoint(sb).parT); });
     if (to < 0) return;
     list.push([main, 1, to]);
-    trunkTo = Math.max(trunkTo, Math.min(1, main.fromT + .03));
+    trunkTo = Math.max(trunkTo, splitPoint(main).parT);
   });
   subs.forEach(sb => list.push([sb, 1.5]));
   if (trunkTo > 0) list.push([trunk, 0, trunkTo]);
