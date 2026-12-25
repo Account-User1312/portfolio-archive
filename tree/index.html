@@ -7,7 +7,7 @@
 <meta name="description" content="The Gillespie family tree.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Gillespie Family">
-<meta property="og:description" content="Four generations, sixteen family names, and one tree that holds them all.">
+<meta property="og:description" content="Four generations, seventeen family names, and one tree that holds them all.">
 <meta property="og:url" content="https://nealgill.com/tree">
 <meta property="og:image" content="https://nealgill.com/tree/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -583,7 +583,7 @@ section.timeline[hidden]{display:none}
     <svg class="sprig" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3.5l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="var(--brass)"/><path d="M32 15L23 26h5l-10 12h6L12 52h40L40 38h6L36 26h5z" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><path d="M28 52v6h8v-6" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round"/><circle cx="29" cy="31" r="2.2" fill="#c0302a"/><circle cx="37" cy="42" r="2.2" fill="#c0302a"/><circle cx="24" cy="46" r="2" fill="var(--brass)"/><circle cx="34" cy="24" r="1.7" fill="var(--brass)"/></svg>
     <p class="season-eyebrow" style="letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--brass);font-weight:600">Christmas 2026</p>
     <h2 id="introTitle">The Gillespie <em>Family</em></h2>
-    <p>Four generations, sixteen family names, and one tree that holds them all.</p>
+    <p>Four generations, seventeen family names, and one tree that holds them all.</p>
     <p class="dedication">For the whole family.<br>— Neal</p>
     <button class="begin" id="beginBtn">Watch it grow</button>
   </div>
@@ -593,7 +593,7 @@ section.timeline[hidden]{display:none}
   <header class="top">
     <div class="eyebrow season-eyebrow">Christmas 2026</div>
     <h1>The Gillespie <em>Family</em></h1>
-    <div class="surnames"><span>Gillespie</span><span>Naughton</span><span>Guida</span><span>Ricciuti</span><span>Walke</span><span>Henry</span><span>Snouffer</span><span>Boyd</span><span>Dawson</span><span>Redder</span><span>Siskind</span><span>Williams</span><span>Moses</span><span>Shoemaker</span><span>Valdez</span><span>Salas</span></div>
+    <div class="surnames"><span>Gillespie</span><span>Naughton</span><span>Guida</span><span>Ricciuti</span><span>Walke</span><span>Henry</span><span>Snouffer</span><span>Boyd</span><span>Schaffer</span><span>Dawson</span><span>Redder</span><span>Siskind</span><span>Williams</span><span>Moses</span><span>Shoemaker</span><span>Valdez</span><span>Salas</span></div>
     <p class="hint">The oldest generation sits on the low limbs, and each family grows upward to the youngest in the crown. Tap anyone to read their story.</p>
     <div class="controls">
       <div class="seg" role="group" aria-label="Look of the tree">
@@ -717,7 +717,8 @@ const PEOPLE = [
   { id:"patricia", name:"Patricia Williams",    gen:1, x:752,  y:497 },
   { id:"eve",      name:"Eve Redder",           gen:1, x:40,   y:575 },
   { id:"jerry",    name:"Jerry Walke",          gen:1, x:790,  y:600, parents:["vernell","ethell"], spouses:[{id:"verna",status:"married"}] },
-  { id:"dick",     name:"Dick Snouffer",        gen:1, x:1088, y:640, parents:["raymond","mary"] },
+  { id:"dick",     name:"Dick Snouffer",        gen:1, x:1088, y:640, parents:["raymond","mary"], spouses:[{id:"patty",status:"married"}] },
+  { id:"patty",    name:"Patty Schaffer",       gen:1, x:1160, y:628 },
   { id:"verna",    name:"Verna Mae Snouffer", tree:["Verna Mae","Snouffer"], gen:1, x:945, y:618, parents:["raymond","mary"] },
   { id:"thomas",   name:"Thomas Donald Moses",  gen:1, x:1250, y:590, parents:["donald","marginice"], spouses:[{id:"judith",status:"married"}] },
   { id:"judith",   name:"Judith Gloria Valdez", gen:1, x:1405, y:608, parents:["espiridion","margarita"] },
@@ -735,6 +736,9 @@ const PEOPLE = [
   { id:"catherine",name:"Katharine Gillespie", gen:2, x:845, y:405, parents:["jerry","verna"],
                    spouses:[{id:"michael",status:"married"}] },
   { id:"brad",     name:"Brad Walke",       gen:2, x:1000, y:482, parents:["jerry","verna"] },
+  { id:"chet",     name:"Chet Snouffer",    gen:2, x:1080, y:472, parents:["dick","patty"] },
+  { id:"brett",    name:"Brett Snouffer",   gen:2, x:1120, y:325, parents:["dick","patty"] },
+  { id:"gregg",    name:"Gregg Snouffer",   gen:2, x:1165, y:482, parents:["dick","patty"] },
   { id:"michael",  name:"Michael Valdez Moses", tree:["Michael","Valdez Moses"], gen:2, x:1245, y:395, parents:["thomas","judith"] },
   { id:"kristina", name:"Christina Valdez Moses", tree:["Christina","Valdez Moses"], gen:2, x:1405, y:425, parents:["thomas","judith"] },
   { id:"eric",     name:"Eric Valdez Moses", tree:["Eric","Valdez Moses"], gen:2, x:1525, y:520, parents:["thomas","judith"] },
